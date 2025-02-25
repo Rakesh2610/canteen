@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Canteen Menu - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4 text-center fw-bold">Canteen Menu</h1>
+
+    <ul class="nav nav-pills mb-4 justify-content-center" id="menuTabs" role="tablist">
+        {% for category in categories %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if loop.first %}active{% endif %} fw-bold" 
+                        id="{{ category|lower }}-tab" 
+                        data-bs-toggle="tab" 
+                        data-bs-target="#{{ category|lower }}" 
+                        type="button" 
+                        role="tab">
+                    {{ category }}
+                </button>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="tab-content" id="menuTabContent">
+        {% for category in categories %}
+            <div class="tab-pane fade {% if loop.first %}show active{% endif %}" 
+                 id="{{ category|lower }}" 
+                 role="tabpanel">
+                
+                <div class="row">
+                    {% for food in food_items[category] %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 shadow-lg border-0 rounded-3 food-card" style="opacity: 0; transform: translateY(20px); transition: all 0.5s ease-in-out;">
+                                <div class="position-relative">
+                                    {% if food.image_url %}
+                                        <img src="{{ food.image_url }}" class="card-img-top rounded-top-3" alt="{{ food.name }}">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/300x200?text=Food+Image" class="card-img-top rounded-top-3" alt="Placeholder">
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold">{{ food.name }}</h5>
+                                    <p class="card-text text-muted">{{ food.description }}</p>
+                                    <p class="card-text fw-bold text-success">${{ food.price|round(2) }}</p>
+                                    
+                                    {% if current_user.is_authenticated and current_user.role != 'admin' %}
+                                        <form action="{{ url_for('add_to_cart', food_id=food.id) }}" method="post">
+                                            <div class="input-group">
+                                                <span class="input-group-text">Qty</span>
+                                                <input type="number" class="form-control" name="quantity" value="1" min="1" max="10">
+                                                <button class="btn btn-warning fw-bold" type="submit">
+                                                    <i class="fas fa-cart-plus"></i> Add
+                                                </button>
+                                            </div>
+                                        </form>
+                                    {% elif not current_user.is_authenticated %}
+                                        <a href="{{ url_for('login') }}" class="btn btn-outline-warning fw-bold w-100">Login to Order</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        let foodCards = document.querySelectorAll(".food-card");
+        foodCards.forEach((card, index) => {
+            setTimeout(() => {
+                card.style.opacity = 1;
+                card.style.transform = "translateY(0)";
+            }, index * 100);
+        });
+    });
+</script>
+{% endblock %}
